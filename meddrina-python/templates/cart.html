@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="margin-top: 28px; max-width: 1080px;">
+
+    <h1 style="font-size: 24px; font-weight: 800; color: #0f172a; margin-bottom: 24px;">
+        <i class="fa-solid fa-bag-shopping" style="color: #0c831f;"></i> Review Your Medicine Order
+    </h1>
+
+    {% if cart_items %}
+        <form action="{{ url_for('checkout') }}" method="POST" enctype="multipart/form-data">
+            <div style="display: grid; grid-template-columns: 1fr 380px; gap: 28px; align-items: start;">
+                
+                <!-- LEFT COLUMN: CART ITEMS & PRESCRIPTION -->
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    
+                    <!-- 10 MIN DELIVERY BANNER -->
+                    <div style="background: var(--blinkit-green-bg); border: 1px solid #bbf7d0; border-radius: 14px; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <i class="fa-solid fa-bolt" style="color: #0c831f; font-size: 20px;"></i>
+                            <div>
+                                <strong style="color: #14532d; font-size: 14px;">Delivering in 10-15 Minutes</strong>
+                                <div style="color: #166534; font-size: 12px;">From verified local pharmacies in Pincode {{ current_pincode }}</div>
+                            </div>
+                        </div>
+                        <span style="background: #ffffff; color: #0c831f; font-weight: 800; font-size: 11px; padding: 4px 10px; border-radius: 20px;">EXPRESS</span>
+                    </div>
+
+                    <!-- ITEMS LIST -->
+                    <div style="background: #ffffff; border-radius: 16px; border: 1px solid var(--border-light); padding: 24px; box-shadow: var(--shadow-card);">
+                        <h3 style="font-size: 16px; font-weight: 800; color: #111827; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #f3f4f6;">
+                            Cart Items ({{ cart_items|length }})
+                        </h3>
+
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                            {% for item in cart_items %}
+                                <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid #f8fafc;">
+                                    <div style="display: flex; align-items: center; gap: 16px;">
+                                        <div style="width: 54px; height: 54px; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 4px;">
+                                            {% if item.image_icon and item.image_icon.startswith('/') %}
+                                                <img src="{{ item.image_icon }}" alt="{{ item.medicine_name }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                                            {% else %}
+                                                <img src="{{ url_for('static', filename='images/dolo650.jpg') }}" alt="{{ item.medicine_name }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                                            {% endif %}
+                                        </div>
+
+                                        <div>
+                                            <div style="font-weight: 800; font-size: 14px; color: #111827;">
+                                                {{ item.medicine_name }}
+                                                {% if item.is_rx %}
+                                                    <span class="rx-pill" style="font-size: 9px; margin-left: 4px;">Rx</span>
+                                                {% endif %}
+                                            </div>
+                                            <div style="font-size: 11px; color: #6b7280; margin-top: 2px;">
+                                                Sold by: <strong>{{ item.store_name }}</strong>
+                                            </div>
+                                            <div style="font-size: 13px; font-weight: 800; color: #0c831f; margin-top: 4px;">
+                                                ₹{{ item.unit_price }} <small style="text-decoration: line-through; color: #9ca3af; font-weight: normal;">₹{{ item.mrp }}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div style="display: flex; align-items: center; gap: 18px;">
+                                        <!-- Blinkit style inline Qty Counter -->
+                                        <div style="display: flex; align-items: center; border: 1.5px solid #0c831f; border-radius: 8px; overflow: hidden; background: #ffffff;">
+                                            <button type="button" style="padding: 6px 12px; background: #f0faf1; border: none; font-weight: bold; cursor: pointer; color: #0c831f;" 
+                                                    onclick="updateCartQty({{ item.inventory_id }}, {{ item.quantity - 1 }})">-</button>
+                                            <span style="padding: 6px 14px; font-weight: 800; font-size: 13px; color: #0c831f;">{{ item.quantity }}</span>
+                                            <button type="button" style="padding: 6px 12px; background: #f0faf1; border: none; font-weight: bold; cursor: pointer; color: #0c831f;" 
+                                                    onclick="updateCartQty({{ item.inventory_id }}, {{ item.quantity + 1 }})">+</button>
+                                        </div>
+
+                                        <div style="font-size: 15px; font-weight: 800; width: 70px; text-align: right; color: #111827;">
+                                            ₹{{ (item.unit_price * item.quantity)|round(2) }}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                    </div>
+
+                    <!-- PRESCRIPTION ATTACHMENT IF RX MEDICINE PRESENT -->
+                    {% if rx_required %}
+                        <div style="background: #fffbeb; border: 1.5px dashed #f59e0b; border-radius: 16px; padding: 20px;">
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                                <i class="fa-solid fa-file-medical" style="color: #d97706; font-size: 20px;"></i>
+                                <strong style="color: #92400e; font-size: 15px;">Doctor Prescription Required for Dispensing</strong>
+                            </div>
+                            <p style="font-size: 12px; color: #b45309; margin-bottom: 14px; line-height: 1.5;">
+                                One or more medications in your cart are Schedule H / Rx medicines. Please attach a clear photo or PDF of your valid prescription for pharmacist review.
+                            </p>
+                            <input type="file" name="prescription" accept="image/*,.pdf" class="form-input" style="background: #ffffff;" required>
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <!-- RIGHT COLUMN: BILL DETAILS & CHECKOUT -->
+                <div>
+                    <div style="background: #ffffff; border-radius: 16px; border: 1px solid var(--border-light); padding: 24px; box-shadow: var(--shadow-card);">
+                        
+                        <h3 style="font-size: 16px; font-weight: 800; color: #111827; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #f3f4f6;">
+                            Bill Summary
+                        </h3>
+
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 13px;">
+                            <span style="color: #6b7280;">Item Total (MRP)</span>
+                            <span style="font-weight: 600;">₹{{ mrp_total|round(2) }}</span>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 13px; color: #0c831f; font-weight: 700;">
+                            <span>Discount Savings</span>
+                            <span>- ₹{{ savings|round(2) }}</span>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 13px;">
+                            <span style="color: #6b7280;">Express Delivery Fee (⚡ 10 Mins)</span>
+                            <span style="font-weight: 600;">₹{{ delivery_fee }}</span>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; margin-top: 16px; padding-top: 14px; border-top: 2px dashed #e5e7eb; font-size: 18px; font-weight: 900;">
+                            <span>To Pay</span>
+                            <span style="color: #0c831f;">₹{{ net_total|round(2) }}</span>
+                        </div>
+
+                        <div style="margin-top: 24px;">
+                            <div class="form-group">
+                                <label class="form-label">Delivery Address</label>
+                                <textarea name="delivery_address" class="form-input" rows="2" required placeholder="Flat / House No, Street, Landmark"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Pincode</label>
+                                <input type="text" name="pincode" value="{{ current_pincode }}" class="form-input" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Payment Mode</label>
+                                <select name="payment_mode" class="form-input">
+                                    <option value="COD">Cash on Delivery (COD)</option>
+                                    <option value="UPI">Instant UPI / QR Code</option>
+                                    <option value="Online">Credit / Debit Card</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="cart-pill-btn" style="width: 100%; justify-content: center; padding: 14px; font-size: 15px; margin-top: 8px;">
+                                Place 10-Min Order ⚡
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </form>
+    {% else %}
+        <div style="background: #ffffff; padding: 60px; text-align: center; border-radius: 20px; border: 1px solid var(--border-light); box-shadow: var(--shadow-card);">
+            <i class="fa-solid fa-basket-shopping" style="font-size: 56px; color: #cbd5e1; margin-bottom: 16px;"></i>
+            <h2 style="font-weight: 800; font-size: 20px;">Your medicine cart is empty</h2>
+            <p style="color: #64748b; margin-top: 4px; margin-bottom: 24px; font-size: 14px;">Explore available medicines from verified neighborhood pharmacies.</p>
+            <a href="{{ url_for('index') }}" class="cart-pill-btn" style="display: inline-flex;">Browse Pharmacy Catalog</a>
+        </div>
+    {% endif %}
+
+</div>
+
+<script>
+    function updateCartQty(invId, newQty) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = "{{ url_for('cart_update') }}";
+
+        const invInput = document.createElement('input');
+        invInput.type = 'hidden';
+        invInput.name = 'inventory_id';
+        invInput.value = invId;
+        form.appendChild(invInput);
+
+        const qtyInput = document.createElement('input');
+        qtyInput.type = 'hidden';
+        qtyInput.name = 'quantity';
+        qtyInput.value = newQty;
+        form.appendChild(qtyInput);
+
+        document.body.appendChild(form);
+        form.submit();
+    }
+</script>
+{% endblock %}

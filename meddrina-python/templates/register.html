@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+
+    <div class="auth-split-wrapper" style="max-width: 1080px;">
+        
+        <!-- LEFT SIDE: PHARMACY PARTNER BENEFITS & TRUST -->
+        <div class="auth-brand-sidebar">
+            <div>
+                <div class="auth-brand-header">
+                    <div class="auth-brand-icon">
+                        <i class="fa-solid fa-clinic-medical"></i>
+                    </div>
+                    <div class="auth-brand-name">meddrina</div>
+                </div>
+
+                <div class="auth-value-props">
+                    <div class="auth-prop-item">
+                        <div class="auth-prop-icon">⚡</div>
+                        <div>
+                            <div class="auth-prop-title">10x More Daily Medicine Orders</div>
+                            <div class="auth-prop-desc">Reach thousands of nearby patients with 10-min local delivery.</div>
+                        </div>
+                    </div>
+
+                    <div class="auth-prop-item">
+                        <div class="auth-prop-icon">💻</div>
+                        <div>
+                            <div class="auth-prop-title">Free Cloud Pharmacy POS</div>
+                            <div class="auth-prop-desc">Issue walk-in bills with real-time stock sync (Zero stockouts!).</div>
+                        </div>
+                    </div>
+
+                    <div class="auth-prop-item">
+                        <div class="auth-prop-icon">📂</div>
+                        <div>
+                            <div class="auth-prop-title">1-Click Bulk CSV Importer</div>
+                            <div class="auth-prop-desc">Upload your existing pharmacy database and get live in 2 minutes.</div>
+                        </div>
+                    </div>
+
+                    <div class="auth-prop-item">
+                        <div class="auth-prop-icon">🛡️</div>
+                        <div>
+                            <div class="auth-prop-title">Verified Chemist Seal</div>
+                            <div class="auth-prop-desc">100% government license verification for customer trust.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="font-size: 11px; opacity: 0.8; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px;">
+                ⭐ Trusted by over 500+ licensed retail pharmacies across the city.
+            </div>
+
+        </div>
+
+        <!-- RIGHT SIDE: TABBED REGISTRATION FORM (BUYER VS PHARMACY) -->
+        <div class="auth-form-card" style="padding: 36px 40px;">
+            
+            <div class="auth-form-header" style="margin-bottom: 18px;">
+                <h1 class="auth-form-title">Create Account</h1>
+                <p class="auth-form-subtitle">Choose your account type to get started</p>
+            </div>
+
+            <!-- ROLE SELECTOR TABS -->
+            <div class="auth-role-tabs">
+                <button type="button" class="auth-role-tab active" id="tabPharmacy" onclick="setRegisterRole('seller')">
+                    <i class="fa-solid fa-clinic-medical"></i> Pharmacy Store Partner
+                </button>
+                <button type="button" class="auth-role-tab" id="tabBuyer" onclick="setRegisterRole('buyer')">
+                    <i class="fa-solid fa-user"></i> Customer / Buyer
+                </button>
+            </div>
+
+            <form action="{{ url_for('register') }}" method="POST" id="registerForm">
+                <input type="hidden" name="role" id="roleInput" value="seller">
+                
+                <!-- COMMON USER FIELDS -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                    <div class="form-icon-group">
+                        <label id="nameLabel">Pharmacist / Owner Name</label>
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" name="name" required placeholder="e.g. Dr. Rajesh Sharma">
+                    </div>
+
+                    <div class="form-icon-group">
+                        <label>Email Address</label>
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" name="email" required placeholder="e.g. store@apollo.com">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                    <div class="form-icon-group">
+                        <label>Phone Number</label>
+                        <i class="fa-solid fa-phone"></i>
+                        <input type="tel" name="phone" required placeholder="e.g. 9876543210">
+                    </div>
+
+                    <div class="form-icon-group">
+                        <label>Password</label>
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" name="password" required placeholder="Create a secure password">
+                    </div>
+                </div>
+
+                <!-- PHARMACY SPECIFIC FIELDS -->
+                <div id="pharmacyFieldsSection" style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 16px; margin: 4px 0 16px 0;">
+                    <div style="font-weight: 800; font-size: 13px; color: #0c831f; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-certificate"></i> Pharmacy License & Location Details
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="form-icon-group" style="margin-bottom: 10px;">
+                            <label>Medical Store Name</label>
+                            <i class="fa-solid fa-store"></i>
+                            <input type="text" name="store_name" id="storeNameInput" placeholder="e.g. Apollo Pharmacy - Indiranagar">
+                        </div>
+
+                        <div class="form-icon-group" style="margin-bottom: 10px;">
+                            <label>Drug License Number</label>
+                            <i class="fa-solid fa-id-card"></i>
+                            <input type="text" name="license_number" id="licenseInput" placeholder="e.g. DL-KA-2026-9876">
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="form-icon-group" style="margin-bottom: 10px;">
+                            <label>Store Direct Phone</label>
+                            <i class="fa-solid fa-phone-volume"></i>
+                            <input type="tel" name="store_phone" placeholder="e.g. 080-22334455">
+                        </div>
+
+                        <div class="form-icon-group" style="margin-bottom: 10px;">
+                            <label>Store Pincode</label>
+                            <i class="fa-solid fa-map-pin"></i>
+                            <input type="text" name="store_pincode" id="storePincodeInput" value="560001" placeholder="e.g. 560001">
+                        </div>
+                    </div>
+
+                    <div class="form-icon-group" style="margin-bottom: 0;">
+                        <label>Full Shop Address</label>
+                        <i class="fa-solid fa-location-dot"></i>
+                        <input type="text" name="store_address" id="storeAddressInput" placeholder="Shop No, Street, Landmark">
+                    </div>
+                </div>
+
+                <!-- BUYER SPECIFIC ADDRESS FIELDS (VISIBLE WHEN BUYER TAB ACTIVE) -->
+                <div id="buyerFieldsSection" style="display: none; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 16px; margin: 4px 0 16px 0;">
+                    <div style="font-weight: 800; font-size: 13px; color: #0c831f; margin-bottom: 12px;">
+                        <i class="fa-solid fa-house"></i> Delivery Address
+                    </div>
+                    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px;">
+                        <div class="form-icon-group" style="margin-bottom: 0;">
+                            <label>Delivery Address</label>
+                            <i class="fa-solid fa-location-dot"></i>
+                            <input type="text" name="address" placeholder="Flat, Building, Street">
+                        </div>
+                        <div class="form-icon-group" style="margin-bottom: 0;">
+                            <label>Pincode</label>
+                            <i class="fa-solid fa-map-pin"></i>
+                            <input type="text" name="pincode" value="560001" placeholder="560001">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-auth-submit" id="submitBtn">
+                    <span>Register Pharmacy Partner</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="auth-footer-text">
+                Already registered? <a href="{{ url_for('login') }}">Sign In Here</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function setRegisterRole(role) {
+        const roleInput = document.getElementById('roleInput');
+        const tabPharmacy = document.getElementById('tabPharmacy');
+        const tabBuyer = document.getElementById('tabBuyer');
+        const pharmacyFields = document.getElementById('pharmacyFieldsSection');
+        const buyerFields = document.getElementById('buyerFieldsSection');
+        const nameLabel = document.getElementById('nameLabel');
+        const submitBtn = document.getElementById('submitBtn');
+
+        roleInput.value = role;
+
+        if (role === 'seller') {
+            tabPharmacy.classList.add('active');
+            tabBuyer.classList.remove('active');
+            pharmacyFields.style.display = 'block';
+            buyerFields.style.display = 'none';
+            nameLabel.textContent = 'Pharmacist / Owner Name';
+            submitBtn.innerHTML = '<span>Register Pharmacy Partner</span> <i class="fa-solid fa-arrow-right"></i>';
+        } else {
+            tabBuyer.classList.add('active');
+            tabPharmacy.classList.remove('active');
+            pharmacyFields.style.display = 'none';
+            buyerFields.style.display = 'block';
+            nameLabel.textContent = 'Full Name';
+            submitBtn.innerHTML = '<span>Create Customer Account</span> <i class="fa-solid fa-arrow-right"></i>';
+        }
+    }
+</script>
+{% endblock %}

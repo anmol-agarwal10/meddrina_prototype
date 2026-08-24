@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="margin-top: 24px;">
+
+    <!-- TOP HEADER -->
+    <div style="background: #ffffff; border-radius: 16px; border: 1px solid var(--border-light); padding: 22px 28px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow-card); margin-bottom: 24px;">
+        <div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <h1 style="font-size: 22px; font-weight: 900; color: #0f172a;">Store Inventory Management</h1>
+                <span class="verified-seal">
+                    <i class="fa-solid fa-store"></i> {{ store.store_name }}
+                </span>
+            </div>
+            <p style="font-size: 13px; color: #64748b; margin-top: 4px;">
+                Add medicines, update real-time stock levels, and set dispensing rates for 10-minute delivery & POS.
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <a href="{{ url_for('seller_import_csv') }}" class="btn-nav-link" style="background: #f1f5f9; border-radius: 8px;">
+                <i class="fa-solid fa-file-csv" style="color: #0c831f;"></i> Bulk CSV Importer
+            </a>
+            <a href="{{ url_for('seller_pos') }}" class="cart-pill-btn" style="background: #2563eb; padding: 9px 18px;">
+                <i class="fa-solid fa-cash-register"></i> Live POS Cashier
+            </a>
+        </div>
+    </div>
+
+    <!-- ADD MEDICINE FROM MASTER CATALOG ACCORDION / CARD -->
+    <div style="background: #ffffff; border-radius: 16px; border: 1.5px solid #dcfce7; padding: 24px; margin-bottom: 28px; box-shadow: var(--shadow-card);">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px;">
+            <div style="display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; color: #0c831f;">
+                <i class="fa-solid fa-plus-circle" style="font-size: 18px;"></i>
+                <span>Add Medicine to Store Inventory (From Platform Master Database)</span>
+            </div>
+            <span style="font-size: 12px; color: #64748b; background: #f8fafc; padding: 4px 10px; border-radius: 20px;">
+                {{ master_medicines|length }} Medicines Available in Master DB
+            </span>
+        </div>
+
+        <form action="{{ url_for('seller_inventory') }}" method="POST">
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 16px; margin-bottom: 14px;">
+                
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Select Medicine from Master Database</label>
+                    <select name="master_medicine_id" id="masterMedSelect" class="form-input" required onchange="updateSelectedMedInfo()">
+                        <option value="">-- Search & Choose Medicine --</option>
+                        {% for m in master_medicines %}
+                            <option value="{{ m.id }}" data-mrp="{{ m.default_mrp }}" data-generic="{{ m.generic_name }}">
+                                {{ m.name }} • {{ m.generic_name }} (MRP: ₹{{ m.default_mrp }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Batch Number</label>
+                    <input type="text" name="batch_number" class="form-input" value="BAT-2026-01" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Expiry Date (MM/YYYY)</label>
+                    <input type="text" name="expiry_date" class="form-input" value="12/2027" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Shelf / Rack Location</label>
+                    <input type="text" name="shelf_location" class="form-input" value="Rack A-01" placeholder="e.g. Rack B-3">
+                </div>
+
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 16px; align-items: end;">
+                
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Cost Price (Wholesale ₹)</label>
+                    <input type="number" step="0.01" name="cost_price" class="form-input" value="0.00" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Selling Price (₹)</label>
+                    <input type="number" step="0.01" name="selling_price" id="sellingPriceInput" class="form-input" placeholder="e.g. 28.00" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Initial Stock Quantity (Units)</label>
+                    <input type="number" name="stock_quantity" class="form-input" value="50" required>
+                </div>
+
+                <button type="submit" class="cart-pill-btn" style="padding: 10px 24px; font-size: 14px; height: 38px;">
+                    <i class="fa-solid fa-plus"></i> Save Stock
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- CURRENT INVENTORY TABLE WITH SEARCH & FILTER -->
+    <div style="background: #ffffff; border-radius: 16px; border: 1px solid var(--border-light); padding: 24px; box-shadow: var(--shadow-card);">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+            <div>
+                <h3 style="font-size: 17px; font-weight: 800; color: #0f172a;">
+                    Current Active Stock ({{ inventory_list|length }} Medicines)
+                </h3>
+                <div style="font-size: 12px; color: #64748b; margin-top: 2px;">
+                    Online customers in Pincode {{ store.pincode }} see this stock live for 10-min delivery.
+                </div>
+            </div>
+
+            <!-- Table Quick Search -->
+            <div style="width: 320px; position: relative;">
+                <input type="text" id="inventorySearchInput" class="form-input" placeholder="🔍 Filter inventory by name, salt, batch..." onkeyup="filterInventoryTable()">
+            </div>
+        </div>
+
+        <div style="overflow-x: auto; border: 1px solid #f1f5f9; border-radius: 12px;">
+            <table class="pos-table" id="inventoryTable">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">Photo</th>
+                        <th>Medicine & Salt Details</th>
+                        <th>Batch No</th>
+                        <th>Expiry</th>
+                        <th>Selling Rate</th>
+                        <th>Live Stock</th>
+                        <th>Shelf Location</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in inventory_list %}
+                        {% set med = item.master_medicine %}
+                        <tr>
+                            <td>
+                                <div style="width: 44px; height: 44px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 2px;">
+                                    {% if med.image_icon and med.image_icon.startswith('/') %}
+                                        <img src="{{ med.image_icon }}" alt="{{ med.name }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                                    {% else %}
+                                        <img src="{{ url_for('static', filename='images/dolo650.jpg') }}" alt="{{ med.name }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <div style="font-weight: 800; font-size: 14px; color: #0f172a;">
+                                    {{ med.name }}
+                                    {% if med.is_prescription_required %}
+                                        <span class="rx-pill" style="font-size: 9px; margin-left: 4px;">Rx</span>
+                                    {% else %}
+                                        <span class="otc-pill" style="font-size: 9px; margin-left: 4px;">OTC</span>
+                                    {% endif %}
+                                </div>
+                                <div style="color: #64748b; font-size: 12px; margin-top: 2px;">
+                                    {{ med.generic_name }} • {{ med.dosage_form }}
+                                </div>
+                            </td>
+                            <td style="font-size: 12px; font-weight: 600; color: #334155;">{{ item.batch_number }}</td>
+                            <td style="font-size: 12px; color: #64748b;">{{ item.expiry_date }}</td>
+                            <td>
+                                <div style="font-weight: 800; color: #0c831f; font-size: 14px;">₹{{ item.selling_price }}</div>
+                                <div style="font-size: 10px; color: #94a3b8; text-decoration: line-through;">MRP ₹{{ med.default_mrp }}</div>
+                            </td>
+                            <td>
+                                {% if item.stock_quantity <= 10 %}
+                                    <span style="background: #fee2e2; color: #dc2626; font-weight: 800; font-size: 11px; padding: 4px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px;">
+                                        ⚠️ {{ item.stock_quantity }} (Low)
+                                    </span>
+                                {% else %}
+                                    <span style="background: #e8f7ea; color: #0c831f; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 20px;">
+                                        ✓ {{ item.stock_quantity }} Units
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td style="font-size: 12px; font-weight: 700; color: #475569;">
+                                <i class="fa-solid fa-layer-group" style="color: #94a3b8;"></i> {{ item.shelf_location or 'Rack A-1' }}
+                            </td>
+                            <td>
+                                <span style="background: #dcfce7; color: #166534; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px;">
+                                    LIVE ⚡
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function updateSelectedMedInfo() {
+        const select = document.getElementById('masterMedSelect');
+        const selectedOption = select.options[select.selectedIndex];
+        const mrp = selectedOption.getAttribute('data-mrp');
+        const sellingPriceInput = document.getElementById('sellingPriceInput');
+        if (mrp && !sellingPriceInput.value) {
+            sellingPriceInput.value = mrp;
+        }
+    }
+
+    function filterInventoryTable() {
+        const query = document.getElementById('inventorySearchInput').value.toLowerCase();
+        const rows = document.querySelectorAll('#inventoryTable tbody tr');
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(query) ? '' : 'none';
+        });
+    }
+</script>
+{% endblock %}

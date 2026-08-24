@@ -1,0 +1,302 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+
+    <!-- 1. SINGLE TOP HERO BANNER WITH COOL MEDICINE DELIVERY IMAGE -->
+    <div class="top-hero-banner">
+        <div class="banner-left-text">
+            <div class="banner-pill-tag">
+                <i class="fa-solid fa-bolt"></i> 10 MIN MEDICINE DELIVERY
+            </div>
+            <h1 class="banner-headline">
+                Express Medicine Delivery From Licensed Local Pharmacies
+            </h1>
+            <p class="banner-subhead">
+                Flat <strong style="color: #f7e114;">20% OFF</strong> on your first order with code <strong style="color: #f7e114;">MED20</strong> • 100% genuine guaranteed medicines delivered in minutes.
+            </p>
+            <div class="banner-cta-group">
+                <a href="{{ url_for('view_cart') }}" class="btn-banner-main">
+                    <i class="fa-solid fa-file-prescription" style="color: #0c831f;"></i>
+                    <span>Upload Doctor Prescription</span>
+                </a>
+                <a href="{{ url_for('search') }}" class="btn-banner-ghost">
+                    <span>Browse 500k+ Medicines →</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="banner-right-photo-frame">
+            <img src="{{ url_for('static', filename='images/meddrina_hero_banner.jpg') }}" alt="Meddrina 10 Min Medicine Delivery to Doorstep">
+        </div>
+    </div>
+
+    <!-- 2. CONTAINER WITH LINE AND WORDS DESCRIBING US (MEDDRINA) -->
+    <div class="meddrina-about-container">
+        <div class="about-header-row">
+            <div class="about-title-badge">
+                <i class="fa-solid fa-database" style="color: #0c831f; font-size: 18px;"></i>
+                <span>Welcome to Meddrina</span>
+            </div>
+            <span class="about-tagline-pill">
+                India's Largest Database of Regional Medicines
+            </span>
+        </div>
+
+        <p class="about-desc-paragraph">
+            <strong>Meddrina</strong> connects licensed neighborhood pharmacies with patients for lightning-fast <strong>10-minute medicine delivery</strong>. Powered by our proprietary master pharmaceutical database of over <strong>500,000+ regional medicines</strong>, generic salt compositions, and real-time cloud POS cashier synchronization, Meddrina ensures you receive genuine, temperature-controlled medications exactly when you need them.
+        </p>
+
+        <div class="about-trust-metrics">
+            <div class="metric-pill-item">
+                <i class="fa-solid fa-bolt metric-pill-icon"></i>
+                <span class="metric-pill-text">10 Min Express Delivery</span>
+            </div>
+            <div class="metric-pill-item">
+                <i class="fa-solid fa-shield-halved metric-pill-icon"></i>
+                <span class="metric-pill-text">100% Genuine Guaranteed</span>
+            </div>
+            <div class="metric-pill-item">
+                <i class="fa-solid fa-clinic-medical metric-pill-icon"></i>
+                <span class="metric-pill-text">Verified Govt. Drug Licenses</span>
+            </div>
+            <div class="metric-pill-item">
+                <i class="fa-solid fa-user-doctor metric-pill-icon"></i>
+                <span class="metric-pill-text">Pharmacist Rx Verification</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. SHOP BY HEALTH CONCERN (TATA 1MG 3D SHOWCASE) -->
+    <div class="section-header">
+        <div>
+            <h2 class="section-heading">Shop by Health Concern</h2>
+            <div style="font-size: 12px; color: #64748b; margin-top: 2px;">Curated therapeutic categories with instant 10-min delivery</div>
+        </div>
+        <span style="font-size: 13px; color: #0c831f; font-weight: 700;">Click to filter instantly →</span>
+    </div>
+
+    <div class="health-concern-grid">
+        
+        <!-- ALL CATEGORY -->
+        <div class="concern-tile active" onclick="filterCategoryHome('all', this)">
+            <div class="concern-img" style="background: #e8f7ea; display: flex; align-items: center; justify-content: center; font-size: 32px;">
+                🟢
+            </div>
+            <div class="concern-name">All Medicines</div>
+            <div class="concern-badge">{{ medicines|length }} In-Stock</div>
+        </div>
+
+        <!-- FEVER & PAIN -->
+        <div class="concern-tile" onclick="filterCategoryHome('Fever & Pain Relief', this)">
+            <img src="{{ url_for('static', filename='images/cat_fever.jpg') }}" alt="Fever & Pain Relief" class="concern-img">
+            <div class="concern-name">Fever & Pain</div>
+            <div class="concern-badge">10 Min Relief</div>
+        </div>
+
+        <!-- COLD & COUGH -->
+        <div class="concern-tile" onclick="filterCategoryHome('Cold & Allergy', this)">
+            <img src="{{ url_for('static', filename='images/cat_cold.jpg') }}" alt="Cold & Allergy" class="concern-img">
+            <div class="concern-name">Cold & Cough</div>
+            <div class="concern-badge">Syrups & Lozenges</div>
+        </div>
+
+        <!-- VITAMINS & NUTRITION -->
+        <div class="concern-tile" onclick="filterCategoryHome('Vitamins & Supplements', this)">
+            <img src="{{ url_for('static', filename='images/cat_vitamins.jpg') }}" alt="Vitamins & Supplements" class="concern-img">
+            <div class="concern-name">Vitamins & Care</div>
+            <div class="concern-badge">Daily Immunity</div>
+        </div>
+
+        <!-- FIRST AID & JOINT PAIN -->
+        <div class="concern-tile" onclick="filterCategoryHome('First Aid & Skin Care', this)">
+            <img src="{{ url_for('static', filename='images/cat_firstaid.jpg') }}" alt="First Aid & Skin Care" class="concern-img">
+            <div class="concern-name">First Aid & Pain</div>
+            <div class="concern-badge">Sprays & Bandages</div>
+        </div>
+
+        <!-- STOMACH & DIGESTION -->
+        <div class="concern-tile" onclick="filterCategoryHome('Digestion & Stomach', this)">
+            <img src="{{ url_for('static', filename='images/digene.jpg') }}" alt="Digestion & Stomach" class="concern-img">
+            <div class="concern-name">Stomach & Gas</div>
+            <div class="concern-badge">Antacids & Gels</div>
+        </div>
+
+        <!-- ANTIBIOTICS (Rx) -->
+        <div class="concern-tile" onclick="filterCategoryHome('Antibiotics', this)">
+            <img src="{{ url_for('static', filename='images/amoxyclav.jpg') }}" alt="Antibiotics (Rx)" class="concern-img">
+            <div class="concern-name">Antibiotics (Rx)</div>
+            <div class="concern-badge">Rx Required</div>
+        </div>
+
+        <!-- DIABETES & CARDIAC -->
+        <div class="concern-tile" onclick="filterCategoryHome('Diabetes & Heart Care', this)">
+            <img src="{{ url_for('static', filename='images/glycomet.jpg') }}" alt="Diabetes & Heart Care" class="concern-img">
+            <div class="concern-name">Cardiac & Diabetes</div>
+            <div class="concern-badge">Maintenance</div>
+        </div>
+
+    </div>
+
+    <!-- 4. POPULAR IN-STOCK MEDICINES (10 MIN EXPRESS DELIVERY) -->
+    <div class="section-header" style="margin-top: 36px;">
+        <div>
+            <h2 class="section-heading" id="productsHeadingTitle">Popular In-Stock Medicines (10 Min Express Delivery)</h2>
+            <div style="font-size: 12px; color: #64748b; margin-top: 2px;">Real-time inventory synced with local chemist POS</div>
+        </div>
+        <a href="{{ url_for('search') }}" class="section-link">View Full Catalog →</a>
+    </div>
+
+    <div class="product-grid" id="homeProductGrid">
+        {% for med in medicines %}
+            <div class="product-card" data-category="{{ med.category }}">
+                <div>
+                    <!-- Top row tags -->
+                    <div class="card-top-tags">
+                        <span class="delivery-pill">
+                            <i class="fa-solid fa-clock" style="color: #0c831f;"></i> 10 MINS
+                        </span>
+                        {% if med.is_prescription_required %}
+                            <span class="rx-pill">Rx</span>
+                        {% else %}
+                            <span class="otc-pill">OTC</span>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Medicine Image -->
+                    <div class="card-img-wrap">
+                        {% if med.image_icon and med.image_icon.startswith('/') %}
+                            <img src="{{ med.image_icon }}" alt="{{ med.name }}" class="card-product-img">
+                        {% else %}
+                            <img src="{{ url_for('static', filename='images/dolo650.jpg') }}" alt="{{ med.name }}" class="card-product-img">
+                        {% endif %}
+                    </div>
+
+                    <!-- Medicine Name & Composition -->
+                    <a href="{{ url_for('medicine_detail', med_id=med.id) }}">
+                        <div class="card-title">{{ med.name }}</div>
+                    </a>
+                    <div class="card-salt">{{ med.generic_name }} • {{ med.dosage_form }}</div>
+                </div>
+
+                <!-- Price and Blinkit ADD Button -->
+                <div class="card-bottom-row">
+                    <div class="card-price-box">
+                        <span class="card-price">₹{{ med.default_mrp }}</span>
+                        <span class="card-mrp">MRP ₹{{ (med.default_mrp * 1.15)|round(2) }}</span>
+                    </div>
+
+                    {% set inv = med.inventory_items|selectattr("stock_quantity", "gt", 0)|first %}
+                    {% if inv %}
+                        <button class="btn-blinkit-add" onclick="quickAddToCart({{ inv.id }}, this)">
+                            + ADD
+                        </button>
+                    {% else %}
+                        <span style="font-size: 11px; color: #94a3b8; font-weight: 800;">OUT OF STOCK</span>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- 5. VERIFIED NEIGHBORHOOD PHARMACIES (DELIVERING TO PINCODE) -->
+    <div class="section-header">
+        <h2 class="section-heading">Verified Neighborhood Pharmacies (Delivering to {{ pincode }})</h2>
+        <span style="font-size: 13px; color: #64748b; font-weight: 600;">{{ stores|length }} licensed dispensaries</span>
+    </div>
+    
+    <div class="store-grid">
+        {% for store in stores %}
+            <div class="store-card">
+                <div class="store-cover-wrap">
+                    <img src="{{ store.banner_url }}" alt="{{ store.store_name }}" class="store-cover-img">
+                    <div class="store-dist-badge">
+                        <i class="fa-solid fa-bolt" style="color: #f7e114;"></i> 10 MINS (0.8 km)
+                    </div>
+                </div>
+                
+                <div class="store-body">
+                    <div class="store-title-row">
+                        <div>
+                            <div class="store-name-text">{{ store.store_name }}</div>
+                            <div class="store-sub-text">License: <strong>{{ store.license_number }}</strong> • {{ store.address }}</div>
+                        </div>
+                        <div class="store-rating-badge">
+                            ⭐ {{ store.rating }}
+                        </div>
+                    </div>
+
+                    <div class="store-footer-row">
+                        <span class="verified-seal">
+                            <i class="fa-solid fa-circle-check"></i> GOVT LICENSE VERIFIED
+                        </span>
+                        <a href="{{ url_for('search') }}" style="font-size: 12px; font-weight: 700; color: #0c831f;">
+                            Browse Store Stock →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- 6. WHY MILLIONS TRUST MEDDRINA (TATA 1MG QUALITY + BLINKIT SPEED) -->
+    <div class="tata-trust-banner">
+        <div class="tata-trust-title">
+            <i class="fa-solid fa-shield-heart" style="color: #0c831f;"></i>
+            <span>Why Millions Trust Meddrina (Tata 1mg Quality + Blinkit Speed)</span>
+        </div>
+
+        <div class="tata-trust-grid">
+            <div class="tata-trust-col">
+                <i class="fa-solid fa-certificate"></i>
+                <strong>100% Genuine Guarantee</strong>
+                <p>All medicines sourced strictly from licensed pharmaceutical distributors and authorized stockists.</p>
+            </div>
+
+            <div class="tata-trust-col">
+                <i class="fa-solid fa-user-doctor"></i>
+                <strong>Pharmacist Verification</strong>
+                <p>Prescriptions reviewed by qualified registered pharmacists before dispensing and packing.</p>
+            </div>
+
+            <div class="tata-trust-col">
+                <i class="fa-solid fa-snowflake"></i>
+                <strong>Cold Chain Maintained</strong>
+                <p>Temperature-sensitive items (insulin, vaccines) stored and delivered in thermal cool bags.</p>
+            </div>
+
+            <div class="tata-trust-col">
+                <i class="fa-solid fa-bolt"></i>
+                <strong>10-Min Hyperlocal Delivery</strong>
+                <p>Direct from neighborhood pharmacies for immediate emergency relief without waiting.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Client-side Category Filter for instant zero-reload browsing -->
+<script>
+    function filterCategoryHome(categoryName, tileElement) {
+        document.querySelectorAll('.concern-tile').forEach(t => t.classList.remove('active'));
+        if (tileElement) tileElement.classList.add('active');
+
+        const heading = document.getElementById('productsHeadingTitle');
+        if (categoryName === 'all') {
+            heading.textContent = 'Popular In-Stock Medicines (10 Min Express Delivery)';
+        } else {
+            heading.textContent = categoryName + ' (10 Min Express Delivery)';
+        }
+
+        const cards = document.querySelectorAll('#homeProductGrid .product-card');
+        cards.forEach(card => {
+            if (categoryName === 'all') {
+                card.style.display = 'flex';
+            } else {
+                const cardCat = card.getAttribute('data-category');
+                card.style.display = (cardCat && cardCat.toLowerCase().includes(categoryName.toLowerCase())) ? 'flex' : 'none';
+            }
+        });
+    }
+</script>
+{% endblock %}

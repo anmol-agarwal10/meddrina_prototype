@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Meddrina - India's Largest Regional Medicine Database & 10 Min Delivery{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2.1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pos.css') }}?v=2.1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <!-- MEDDRINA TOP NAVBAR -->
+    <header class="navbar">
+        <div class="nav-container">
+            
+            <!-- Brand Logo -->
+            <a href="{{ url_for('index') }}" class="brand-wrapper">
+                <div class="brand-logo-icon">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <div>
+                    <div class="brand-title">meddrina</div>
+                    <div class="brand-tagline">Largest Regional Medicine DB & 10 Min Delivery</div>
+                </div>
+            </a>
+
+            <!-- Location / Delivery Address Selector -->
+            <form action="{{ url_for('set_pincode') }}" method="POST" id="pincodeForm" style="display: none;"></form>
+            <div class="location-btn" onclick="promptLocationChange('{{ current_pincode }}')">
+                <i class="fa-solid fa-location-dot" style="color: #0c831f; font-size: 18px;"></i>
+                <div>
+                    <div class="delivery-timer">
+                        Delivery in 10 mins <i class="fa-solid fa-bolt bolt"></i>
+                    </div>
+                    <div class="location-address">
+                        Bengaluru, Pincode {{ current_pincode }} ▾
+                    </div>
+                </div>
+            </div>
+
+            <!-- Global Search Input -->
+            <div class="search-container">
+                <i class="fa-solid fa-magnifying-glass search-icon-pos"></i>
+                <input type="text" id="globalSearchInput" class="search-bar" placeholder='Search 500,000+ regional medicines, salts "dolo 650", "paracetamol"...' autocomplete="off">
+                <div id="autocompleteDropdown" class="autocomplete-box"></div>
+            </div>
+
+            <!-- User Actions & Cart -->
+            <div class="nav-actions">
+                {% if session.get('user_id') %}
+                    {% if session.get('user_role') == 'seller' %}
+                        <a href="{{ url_for('seller_dashboard') }}" class="btn-nav-link" style="color: #0c831f;">
+                            <i class="fa-solid fa-store"></i> Store Portal
+                        </a>
+                        <a href="{{ url_for('seller_pos') }}" class="btn-nav-link" style="color: #2563eb;">
+                            <i class="fa-solid fa-cash-register"></i> Live POS
+                        </a>
+                    {% elif session.get('user_role') == 'admin' %}
+                        <a href="{{ url_for('admin_dashboard') }}" class="btn-nav-link" style="color: #dc2626;">
+                            <i class="fa-solid fa-shield-halved"></i> Admin
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('order_history') }}" class="btn-nav-link">
+                            <i class="fa-solid fa-box"></i> My Orders
+                        </a>
+                    {% endif %}
+
+                    <span style="font-weight: 700; font-size: 13px; color: #4b5563;">
+                        Hi, {{ session.get('user_name').split(' ')[0] }}
+                    </span>
+                    <a href="{{ url_for('logout') }}" class="btn-nav-link" style="color: #ef4444; padding: 6px 10px;">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn-nav-link">Login</a>
+                    <a href="{{ url_for('register') }}" class="btn-nav-link">Sign Up</a>
+                    <a href="{{ url_for('register_pharmacy') }}" class="btn-nav-link" style="background: #f1f5f9; border-radius: 8px;">
+                        <i class="fa-solid fa-clinic-medical" style="color: #0c831f;"></i> Pharmacy Sign Up
+                    </a>
+                {% endif %}
+
+                <!-- My Cart Button Pill -->
+                <a href="{{ url_for('view_cart') }}" class="cart-pill-btn">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span>My Cart</span>
+                    <span id="navCartBadge" class="cart-counter">{{ cart_count }}</span>
+                </a>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- FLASH MESSAGES -->
+    <div class="container" style="margin-top: 16px;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert-box alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- MAIN PAGE CONTENT -->
+    <main style="flex: 1 0 auto; width: 100%;">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- MEDDRINA FOOTER -->
+    {% block footer %}
+    <footer style="background: #ffffff; border-top: 1px solid #e5e7eb; padding: 48px 0 32px 0; margin-top: 60px; flex-shrink: 0; width: 100%;">
+        <div class="container">
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px;">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                        <div class="brand-logo-icon" style="width: 32px; height: 32px; font-size: 16px;">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <span style="font-weight: 900; font-size: 22px; color: #0c831f;">meddrina</span>
+                    </div>
+                    <p style="color: #64748b; font-size: 13px; max-width: 360px; line-height: 1.6;">
+                        <strong>Meddrina</strong> is India's largest master database of regional, generic, and brand-name medicines, connecting licensed neighborhood chemists with buyers for express 10-minute medicine delivery.
+                    </p>
+                    <div style="margin-top: 16px; font-size: 12px; color: #94a3b8;">
+                        © 2026 Meddrina Technologies Pvt. Ltd. All rights reserved.
+                    </div>
+                </div>
+
+                <div>
+                    <h4 style="font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 14px;">Health Concerns</h4>
+                    <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #475569;">
+                        <li><a href="{{ url_for('search', category='Fever & Pain Relief') }}">Fever & Pain Relief</a></li>
+                        <li><a href="{{ url_for('search', category='Antibiotics') }}">Antibiotics & Infection (Rx)</a></li>
+                        <li><a href="{{ url_for('search', category='Cold & Allergy') }}">Cold, Cough & Flu</a></li>
+                        <li><a href="{{ url_for('search', category='Vitamins & Supplements') }}">Vitamins & Daily Care</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 style="font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 14px;">For Pharmacies</h4>
+                    <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #475569;">
+                        <li><a href="{{ url_for('register') }}">Register Pharmacy Partner</a></li>
+                        <li><a href="{{ url_for('seller_pos') }}">Free Cloud POS Billing Counter</a></li>
+                        <li><a href="{{ url_for('seller_import_csv') }}">1-Click Bulk Medicine Importer</a></li>
+                        <li><a href="{{ url_for('login') }}">Pharmacy Portal Login</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 style="font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 14px;">Trust & Compliance</h4>
+                    <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #475569;">
+                        <div><i class="fa-solid fa-shield-halved" style="color: #0c831f;"></i> 100% Genuine Sourced</div>
+                        <div><i class="fa-solid fa-id-card" style="color: #0c831f;"></i> Verified Govt. Drug Licenses</div>
+                        <div><i class="fa-solid fa-snowflake" style="color: #0c831f;"></i> Cold-Chain Temperature Safe</div>
+                        <div><i class="fa-solid fa-database" style="color: #0c831f;"></i> 500k+ Regional Medicine DB</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    {% endblock %}
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

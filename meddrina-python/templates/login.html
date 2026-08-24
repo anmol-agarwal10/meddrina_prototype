@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="margin-top: 36px; margin-bottom: 48px;">
+
+    <div class="auth-split-wrapper">
+        
+        <!-- LEFT SIDE: BRAND SHOWCASE & DEMO LOGIN SHORTCUTS -->
+        <div class="auth-brand-sidebar">
+            <div>
+                <div class="auth-brand-header">
+                    <div class="auth-brand-icon">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div class="auth-brand-name">meddrina</div>
+                </div>
+                <div style="font-size: 11px; color: var(--blinkit-yellow); font-weight: 800; text-transform: uppercase; margin-top: 4px; letter-spacing: 0.5px;">
+                    Largest Regional Medicine Database
+                </div>
+
+                <div class="auth-value-props">
+                    <div class="auth-prop-item">
+                        <div class="auth-prop-icon">⚡</div>
+                        <div>
+                            <div class="auth-prop-title">10-Minute Medicine Delivery</div>
+                            <div class="auth-prop-desc">Delivering genuine medicines directly from licensed local chemists.</div>
+                        </div>
+                    </div>
+
+                    <div class="auth-prop-item">
+                        <div class="auth-prop-icon">🛡️</div>
+                        <div>
+                            <div class="auth-prop-title">100% Genuine Guaranteed</div>
+                            <div class="auth-prop-desc">Every batch verified and dispensed under pharmacist supervision.</div>
+                        </div>
+                    </div>
+
+                    <div class="auth-prop-item">
+                        <div class="auth-prop-icon">💻</div>
+                        <div>
+                            <div class="auth-prop-title">Free Cloud Pharmacy POS</div>
+                            <div class="auth-prop-desc">Real-time inventory counter sync for local medical store partners.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ONE-CLICK QUICK DEMO AUTOFILL -->
+            <div class="auth-demo-box">
+                <div class="auth-demo-label">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> 1-Click Quick Demo Login
+                </div>
+                <div class="auth-demo-pills">
+                    <button type="button" class="demo-pill-btn" onclick="fillLoginForm('buyer@gmail.com', 'buyer123')">
+                        👤 Demo Buyer
+                    </button>
+                    <button type="button" class="demo-pill-btn" onclick="fillLoginForm('apollo@medexpress.com', 'seller123')">
+                        🏥 Demo Pharmacy
+                    </button>
+                    <button type="button" class="demo-pill-btn" onclick="fillLoginForm('admin@medexpress.com', 'admin123')">
+                        🛡️ Demo Admin
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT SIDE: CLEAN MODERN LOGIN FORM -->
+        <div class="auth-form-card">
+            
+            <!-- CONTEXT BANNER IF REDIRECTED FROM CHECKOUT -->
+            {% if request.args.get('next') and 'checkout' in request.args.get('next') %}
+                <div style="background: #e8f7ea; border: 1px solid #86efac; border-radius: 10px; padding: 12px 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-bag-shopping" style="color: #0c831f; font-size: 18px;"></i>
+                    <div style="font-size: 13px; color: #14532d; font-weight: 700;">
+                        Please sign in to complete your 10-minute medicine order!
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="auth-form-header">
+                <h1 class="auth-form-title">Welcome Back</h1>
+                <p class="auth-form-subtitle">Sign in to your buyer, pharmacy partner, or admin account</p>
+            </div>
+
+            <form action="{{ url_for('login', next=request.args.get('next')) }}" method="POST" id="loginForm">
+                
+                <div class="form-icon-group">
+                    <label>Email Address</label>
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" name="email" id="loginEmail" placeholder="e.g. buyer@gmail.com or store@apollo.com" required autocomplete="email">
+                </div>
+
+                <div class="form-icon-group">
+                    <label>Password</label>
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" name="password" id="loginPassword" placeholder="Enter your account password" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="btn-auth-submit">
+                    <span>Sign In & Continue</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <!-- Quick Demo Fill Helper on Mobile/Card -->
+            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #f1f5f9; text-align: center;">
+                <span style="font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Quick Test Credentials:</span>
+                <div style="display: flex; justify-content: center; gap: 8px; margin-top: 6px;">
+                    <button type="button" class="demo-pill-btn" style="background: #f1f5f9; color: #0c831f; border-color: #e2e8f0;" onclick="fillLoginForm('buyer@gmail.com', 'buyer123')">
+                        Buyer (buyer123)
+                    </button>
+                    <button type="button" class="demo-pill-btn" style="background: #f1f5f9; color: #2563eb; border-color: #e2e8f0;" onclick="fillLoginForm('apollo@medexpress.com', 'seller123')">
+                        Chemist (seller123)
+                    </button>
+                </div>
+            </div>
+
+            <div class="auth-footer-text">
+                Don't have an account yet?<br>
+                <a href="{{ url_for('register') }}">Create Free Customer Account</a> or 
+                <a href="{{ url_for('register_pharmacy') }}" style="color: #0c831f; font-weight: 800;">Register Pharmacy Store</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function fillLoginForm(email, password) {
+        document.getElementById('loginEmail').value = email;
+        document.getElementById('loginPassword').value = password;
+    }
+</script>
+{% endblock %}

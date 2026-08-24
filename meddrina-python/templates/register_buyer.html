@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Customer Account - Meddrina 10 Min Medicine Delivery{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 36px; margin-bottom: 48px;">
+
+    <div class="auth-split-wrapper">
+        
+        <!-- LEFT SIDE: CUSTOMER VALUE PROPS -->
+        <div class="auth-brand-sidebar">
+            <div>
+                <div class="auth-brand-header">
+                    <div class="auth-brand-icon">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <div class="auth-brand-name">meddrina</div>
+                </div>
+                <div style="font-size: 11px; color: var(--blinkit-yellow); font-weight: 800; text-transform: uppercase; margin-top: 4px; letter-spacing: 0.5px;">
+                    Customer Express Account
+                </div>
+
+                <div class="auth-value-props">
+                    <div class="auth-prop-item">
+                        <div class="auth-prop-icon">⚡</div>
+                        <div>
+                            <div class="auth-prop-title">10-Minute Medicine Delivery</div>
+                            <div class="auth-prop-desc">Instant delivery from your nearest licensed neighborhood pharmacies.</div>
+                        </div>
+                    </div>
+
+                    <div class="auth-prop-item">
+                        <div class="auth-prop-icon">🛡️</div>
+                        <div>
+                            <div class="auth-prop-title">100% Genuine Guaranteed</div>
+                            <div class="auth-prop-desc">Verified medicines checked by certified pharmacists before dispatch.</div>
+                        </div>
+                    </div>
+
+                    <div class="auth-prop-item">
+                        <div class="auth-prop-icon">🎁</div>
+                        <div>
+                            <div class="auth-prop-title">Flat 20% OFF Code MED20</div>
+                            <div class="auth-prop-desc">Save instantly on prescription medicines, daily wellness, and baby care.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chemist Switcher Link -->
+            <div class="auth-demo-box">
+                <div class="auth-demo-label">
+                    <i class="fa-solid fa-clinic-medical"></i> Are you a Pharmacy Store Owner?
+                </div>
+                <div style="font-size: 12px; color: rgba(255,255,255,0.85); margin-bottom: 8px;">
+                    Get free cloud POS billing & reach 500,000+ local patients.
+                </div>
+                <a href="{{ url_for('register_pharmacy') }}" class="demo-pill-btn" style="display: inline-block; background: #ffffff; color: #0c831f; font-weight: 800;">
+                    Register as Pharmacy Partner →
+                </a>
+            </div>
+
+        </div>
+
+        <!-- RIGHT SIDE: BUYER SIGN UP FORM -->
+        <div class="auth-form-card">
+            
+            <div class="auth-form-header">
+                <h1 class="auth-form-title">Create Customer Account</h1>
+                <p class="auth-form-subtitle">Order genuine medicines with 10-minute doorstep express delivery</p>
+            </div>
+
+            <form action="{{ url_for('register') }}" method="POST" id="buyerSignupForm">
+                
+                <div class="form-icon-group">
+                    <label>Your Full Name</label>
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" name="name" placeholder="e.g. Rahul Sharma" required>
+                </div>
+
+                <div class="form-icon-group">
+                    <label>Email Address</label>
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" name="email" placeholder="e.g. rahul@gmail.com" required>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="form-icon-group">
+                        <label>Phone Number</label>
+                        <i class="fa-solid fa-phone"></i>
+                        <input type="tel" name="phone" placeholder="e.g. 9876543210" required>
+                    </div>
+
+                    <div class="form-icon-group">
+                        <label>Delivery Pincode</label>
+                        <i class="fa-solid fa-location-dot"></i>
+                        <input type="text" name="pincode" value="560001" placeholder="e.g. 560001" required>
+                    </div>
+                </div>
+
+                <div class="form-icon-group">
+                    <label>Delivery Address / House No.</label>
+                    <i class="fa-solid fa-house"></i>
+                    <input type="text" name="address" placeholder="e.g. Flat 302, Green Residency, Indiranagar" required>
+                </div>
+
+                <div class="form-icon-group">
+                    <label>Create Password</label>
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" name="password" placeholder="Min. 6 characters" required>
+                </div>
+
+                <button type="submit" class="btn-auth-submit">
+                    <span>Create Account & Start Ordering</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="auth-footer-text">
+                Already have an account? <a href="{{ url_for('login') }}">Sign In here</a><br>
+                Pharmacy Owner? <a href="{{ url_for('register_pharmacy') }}" style="color: #0c831f; font-weight: 800;">Register Pharmacy Store</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

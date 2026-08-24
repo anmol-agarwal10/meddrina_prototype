@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="margin-top: 24px;">
+
+    <!-- SEARCH HEADER -->
+    <div style="margin-bottom: 24px;">
+        <h1 style="font-size: 22px; font-weight: 800; color: #111827;">
+            {% if query %}
+                Results for "{{ query }}"
+            {% elif category %}
+                Category: {{ category }}
+            {% else %}
+                All Available Medicines
+            {% endif %}
+        </h1>
+        <p style="color: #6b7280; font-size: 13px;">Showing {{ med_details|length }} items available for 10-minute delivery</p>
+    </div>
+
+    {% if med_details %}
+        <div class="product-grid">
+            {% for item in med_details %}
+                {% set med = item.med %}
+                <div class="product-card">
+                    <div>
+                        <!-- Top tags -->
+                        <div class="card-top-tags">
+                            <span class="delivery-pill">
+                                <i class="fa-solid fa-clock" style="color: #0c831f;"></i> 10 MINS
+                            </span>
+                            {% if med.is_prescription_required %}
+                                <span class="rx-pill">Rx Required</span>
+                            {% else %}
+                                <span class="otc-pill">OTC</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Image -->
+                        <div class="card-img-wrap">
+                            {% if med.image_icon and med.image_icon.startswith('/') %}
+                                <img src="{{ med.image_icon }}" alt="{{ med.name }}" class="card-product-img">
+                            {% else %}
+                                <img src="{{ url_for('static', filename='images/dolo650.jpg') }}" alt="{{ med.name }}" class="card-product-img">
+                            {% endif %}
+                        </div>
+
+                        <!-- Title & Salt -->
+                        <a href="{{ url_for('medicine_detail', med_id=med.id) }}">
+                            <div class="card-title">{{ med.name }}</div>
+                        </a>
+                        <div class="card-salt">{{ med.generic_name }} • {{ med.dosage_form }}</div>
+                    </div>
+
+                    <!-- Bottom row price and Add -->
+                    <div class="card-bottom-row">
+                        <div class="card-price-box">
+                            <span class="card-price">₹{{ item.lowest_price }}</span>
+                            <span class="card-mrp">MRP ₹{{ med.default_mrp }}</span>
+                        </div>
+
+                        {% set inv = med.inventory_items|selectattr("stock_quantity", "gt", 0)|first %}
+                        {% if inv %}
+                            <button class="btn-blinkit-add" onclick="quickAddToCart({{ inv.id }}, this)">
+                                + ADD
+                            </button>
+                        {% else %}
+                            <span style="font-size: 11px; color: #9ca3af; font-weight: 800;">OUT OF STOCK</span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="background: #ffffff; padding: 60px; text-align: center; border-radius: 16px; border: 1px solid var(--border-light);">
+            <i class="fa-solid fa-capsules" style="font-size: 56px; color: #cbd5e1; margin-bottom: 16px;"></i>
+            <h2 style="font-weight: 800; font-size: 20px;">No matching medicines found</h2>
+            <p style="color: #6b7280; margin-top: 4px; margin-bottom: 20px; font-size: 14px;">Try searching for generic salt names like "Paracetamol" or "Amoxicillin"</p>
+            <a href="{{ url_for('index') }}" class="cart-pill-btn" style="display: inline-flex;">Back to Home</a>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

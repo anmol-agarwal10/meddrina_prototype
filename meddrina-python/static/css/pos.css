@@ -1,0 +1,116 @@
+/* =========================================================
+   MEDDRINA - PHARMACY REAL-TIME CLOUD POS CASHIER CSS
+   Clean Modern Cashier Point of Sale Terminal
+   ========================================================= */
+
+.pos-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 24px;
+    margin-top: 20px;
+    margin-bottom: 40px;
+    align-items: start;
+}
+
+.pos-catalog-panel {
+    background: #ffffff;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-light);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-card);
+}
+
+.pos-billing-panel {
+    background: #ffffff;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-light);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-card);
+    position: sticky;
+    top: 90px;
+}
+
+.pos-search-box {
+    margin-bottom: 16px;
+    position: relative;
+}
+
+.pos-table-scroll {
+    max-height: 640px;
+    overflow-y: auto;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+}
+
+.pos-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.pos-table th {
+    background: #f8fafc;
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1.5px solid var(--border-light);
+    font-weight: 700;
+    color: #475569;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.pos-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+}
+
+.pos-table tr:hover {
+    background: #f8fafc;
+}
+
+.pos-bill-items-list {
+    max-height: 280px;
+    overflow-y: auto;
+    border-bottom: 2px dashed #e2e8f0;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+}
+
+.pos-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #f8fafc;
+}
+
+.pos-total-display {
+    background: var(--blinkit-green-bg);
+    border: 1.5px solid #86efac;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 16px;
+}
+
+.pos-total-val {
+    font-size: 32px;
+    font-weight: 900;
+    color: #14532d;
+    line-height: 1.2;
+}
+
+@media (max-width: 900px) {
+    .pos-wrapper {
+        grid-template-columns: 1fr;
+    }
+    .pos-billing-panel {
+        position: static;
+    }
+}

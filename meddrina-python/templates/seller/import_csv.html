@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="margin-top: 30px; max-width: 860px;">
+
+    <div style="background: #ffffff; border-radius: 16px; border: 1px solid var(--border-light); padding: 32px; box-shadow: var(--shadow-card);">
+        
+        <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f1f5f9; padding-bottom: 16px; margin-bottom: 24px;">
+            <div>
+                <h1 style="font-size: 22px; font-weight: 800; color: #0f172a;">
+                    <i class="fa-solid fa-file-csv" style="color: #0c831f;"></i> Bulk Medicine DB CSV Importer
+                </h1>
+                <p style="font-size: 13px; color: #64748b; margin-top: 2px;">
+                    Directly import your existing pharmacy database CSV file into your store inventory in seconds!
+                </p>
+            </div>
+            
+            <a href="{{ url_for('static', filename='uploads/sample_inventory_import.csv') }}" class="btn-nav-link" style="background: #f1f5f9; border-radius: 8px;" download>
+                <i class="fa-solid fa-download"></i> Sample CSV Template
+            </a>
+        </div>
+
+        <!-- CSV UPLOAD FORM -->
+        <form action="{{ url_for('seller_import_csv') }}" method="POST" enctype="multipart/form-data">
+            
+            <div style="background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 14px; padding: 40px; text-align: center; margin-bottom: 24px;">
+                <i class="fa-solid fa-cloud-arrow-up" style="font-size: 48px; color: #0c831f; margin-bottom: 12px;"></i>
+                <h3 style="font-size: 16px; font-weight: 800; color: #0f172a;">Select or Drag & Drop your Pharmacy CSV File</h3>
+                <p style="font-size: 12px; color: #64748b; margin-top: 4px; margin-bottom: 18px;">
+                    Supported columns: <code>Medicine Name</code>, <code>Batch Number</code>, <code>Expiry Date</code>, <code>Cost Price</code>, <code>Selling Price</code>, <code>Stock Quantity</code>, <code>Shelf Location</code>
+                </p>
+                <input type="file" name="csv_file" accept=".csv" class="form-input" style="max-width: 380px; margin: 0 auto; background: #ffffff;" required>
+            </div>
+
+            <div style="background: #e0f2fe; color: #0369a1; border-radius: 10px; padding: 14px 18px; font-size: 13px; margin-bottom: 24px;">
+                <i class="fa-solid fa-lightbulb"></i> <strong>Smart Platform Auto-Matching:</strong>
+                Our system will match your medicine names against our platform's Master Database (e.g. Dolo 650, Benadryl, Amoxyclav) to populate salt compositions, images, and Rx flags automatically!
+            </div>
+
+            <button type="submit" class="cart-pill-btn" style="width: 100%; justify-content: center; padding: 14px; font-size: 15px;">
+                Start Bulk Inventory Import 🚀
+            </button>
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

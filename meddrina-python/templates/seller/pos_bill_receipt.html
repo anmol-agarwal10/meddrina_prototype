@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>POS Bill - {{ bill.bill_number }}</title>
+    <style>
+        body { font-family: 'Courier New', Courier, monospace; background: #f8fafc; padding: 20px; }
+        .receipt-card { max-width: 400px; margin: 0 auto; background: #fff; border: 1px solid #000; padding: 24px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 2px dashed #000; padding-bottom: 12px; margin-bottom: 16px; }
+        .table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+        .table th, .table td { text-align: left; padding: 6px 0; border-bottom: 1px solid #eee; font-size: 13px; }
+        .total-row { border-top: 2px dashed #000; font-weight: bold; font-size: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="receipt-card">
+    <div class="header">
+        <h2 style="margin: 0;">{{ bill.store.store_name }}</h2>
+        <p style="margin: 4px 0; font-size: 12px;">Drug License No: {{ bill.store.license_number }}</p>
+        <p style="margin: 2px 0; font-size: 12px;">{{ bill.store.address }}</p>
+        <p style="margin: 2px 0; font-size: 12px;">Ph: {{ bill.store.phone }}</p>
+    </div>
+
+    <div style="font-size: 12px; margin-bottom: 12px;">
+        <div><strong>Receipt No:</strong> {{ bill.bill_number }}</div>
+        <div><strong>Date:</strong> {{ bill.created_at.strftime('%d/%m/%Y %H:%M') }}</div>
+        <div><strong>Customer:</strong> {{ bill.customer_name }}</div>
+        <div><strong>Payment:</strong> {{ bill.payment_mode }}</div>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Rate</th>
+                <th style="text-align: right;">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in bill.items %}
+                <tr>
+                    <td>{{ item.medicine_name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>₹{{ item.unit_price }}</td>
+                    <td style="text-align: right;">₹{{ item.subtotal }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="border-top: 2px dashed #000; padding-top: 8px; font-size: 14px;">
+        <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 16px;">
+            <span>TOTAL PAID:</span>
+            <span>₹{{ bill.total_amount }}</span>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 24px; font-size: 11px; color: #555;">
+        *** Stock Synced with MedExpress Online ***<br>
+        Get Well Soon! Thank You!
+    </div>
+
+    <div style="text-align: center; margin-top: 16px;">
+        <button onclick="window.print()" style="padding: 8px 16px; background: #000; color: #fff; border: none; cursor: pointer; font-weight: bold;">
+            🖨️ Print Receipt
+        </button>
+    </div>
+</div>
+
+</body>
+</html>
